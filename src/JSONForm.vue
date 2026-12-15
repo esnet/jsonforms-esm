@@ -98,6 +98,15 @@ function onChange(event) {
       changed = true;
     }
   }
+
+  // remove keys that were cleared (JSON Forms drops a key when its value is set to undefined)
+  for (const key of Object.keys(data.value)) {
+    if (!Object.prototype.hasOwnProperty.call(event.data, key)) {
+      delete data.value[key];
+      changed = true;
+    }
+  }
+
   if (changed) {
     emit('change');
   }

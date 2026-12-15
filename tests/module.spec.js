@@ -315,6 +315,30 @@ describe("serializeForm()", () => {
 
     input.dispatchEvent(new Event("change", { bubbles: true }));
   });
+
+  it("removes a field after the user clears it", (done) => {
+    // no defaults, otherwise the cleared field is refilled with its default
+    const elem = makeForm({
+      "form-data": JSON.stringify(formData),
+      "schema-data": JSON.stringify(
+        { properties: { a_number: { type: "number" }, another_property: { type: "string" } } }
+      ),
+      "layout-data": JSON.stringify(uiSchemaData),
+    });
+    const valueBefore = elem.serializeForm();
+    const input = elem.querySelectorAll("input")[1];
+    input.value = "";
+
+    elem.addEventListener("change", () => {
+      const valueAfter = elem.serializeForm();
+      if (valueAfter !== valueBefore) {
+        expect(JSON.parse(valueAfter).another_property).toBeUndefined();
+        done();
+      }
+    });
+
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
 });
 
 // ─── 6. Validation & errors ───────────────────────────────────────────────────
